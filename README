@@ -1,0 +1,65 @@
+API REST desarrollada con FastAPI para registrar y consultar pacientes junto con sus síntomas.
+Se utilizó SQLite como base de datos persistente y un frontend HTML simple para interactuar con la API.
+
+
+romi_api/
+│
+├── app/                   # Código principal de la API + frontend
+│   ├── main.py            # Archivo principal donde corre FastAPI
+│   ├── models.py          # Definición de tablas con SQLAlchemy
+│   ├── schemas.py         # Modelos Pydantic para request/response
+│   ├── crud.py            # Funciones para interactuar con la base de datos
+│   ├── database.py        # Conexión y sesión con SQLite
+│   └── frontend/          # Archivos para el frontend simple
+│       └── index.html
+│
+├── pacientes.db           # Base de datos SQLite
+├── README.md              # Documentación del proyecto
+├── requirements.txt       # Dependencias del proyecto
+
+
+Requisitos
+
+    Python 3.11+
+    Virtualenv (opcional, pero recomendado)
+
+
+
+Instalación
+
+
+Clonar el repositorio:
+
+    git clone <URL_DEL_REPOSITORIO>
+    cd romi_api
+
+
+Crear y activar el entorno virtual:
+
+    python -m venv venv
+
+    venv\Scripts\activate
+
+
+Instalar dependencias:
+
+    pip install -r requirements.txt
+
+
+Ejecutar la API
+
+    uvicorn app.main:app --reload
+
+
+Ejecutar el Frontend
+
+    Abrir index.html en un navegador.
+
+
+El formulario permite:
+
+    -Registrar un paciente (nombre, edad, síntomas separados por comas).
+
+    -Listar los pacientes registrados.
+
+    -Buscar pacientes por nombre.

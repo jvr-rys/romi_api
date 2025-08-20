@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ROMI Pacientes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        form {
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #pacientesList {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        #pacientesList li {
+            background-color: #fff;
+            margin-bottom: 8px;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        #searchInput {
+            padding: 10px;
+            width: 300px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h1>Registro de Pacientes</h1>
+    <form id="formPaciente">
+        <input type="text" id="nombre" placeholder="Nombre" required>
+        <input type="number" id="edad" placeholder="Edad" required>
+        <input type="text" id="sintomas" placeholder="Síntomas (coma separados)" required>
+        <button type="submit">Registrar</button>
+    </form>
+
+    <h2>Pacientes registrados</h2>
+    <input type="text" id="searchInput" placeholder="Buscar por nombre...">
+    <ul id="pacientesList"></ul>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+        let pacientes = [];
+
+        async function loadPatients() {
+            const res = await fetch(`${API_URL}/pacientes/`);
+            pacientes = await res.json();
+            displayPatients(pacientes);
+        }
+
+        function displayPatients(list) {
+            const ul = document.getElementById("pacientesList");
+            ul.innerHTML = "";
+            list.forEach(p => {
+                const li = document.createElement("li");
+                li.textContent = `${p.nombre} (${p.edad} años) - ${p.sintomas.join(", ")}`;
+                ul.appendChild(li);
+            });
+        }
+
+        document.getElementById("formPaciente").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById("nombre").value;
+            const edad = parseInt(document.getElementById("edad").value);
+            const sintomas = document.getElementById("sintomas").value.split(",").map(s => s.trim());
+
+            await fetch(`${API_URL}/pacientes/`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nombre, edad, sintomas })
+            });
+
+            e.target.reset();
+            await loadPatients();
+        });
+
+        // Filtro de búsqueda
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = pacientes.filter(p => p.nombre.toLowerCase().includes(term));
+            displayPatients(filtered);
+        });
+
+        loadPatients();
+    </script>
+</body>
+</html>
